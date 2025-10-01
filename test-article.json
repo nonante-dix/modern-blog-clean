@@ -1,0 +1,5 @@
+{
+  "slug": "test-from-lightcms",
+  "content": "---\ntitle: Test depuis LightCMS\ndescription: Article de test créé depuis l'admin LightCMS\npubDate: 2025-01-01\n---\n\n# Test réussi !\n\nCet article a été créé depuis l'interface d'administration LightCMS et commité automatiquement vers GitHub.\n\n## Fonctionnalités\n\n- ✅ Création d'articles\n- ✅ Commit automatique\n- ✅ Déploiement automatique\n\nTon problème est résolu ! 🎉",
+  "isNew": true
+}

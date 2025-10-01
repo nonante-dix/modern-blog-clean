@@ -1,24 +1,26 @@
-# build output
+# Build
 dist/
-# generated types
 .astro/
 
-# dependencies
+# Environment
+.env
+.env.*
+
+# Dependencies
 node_modules/
 
-# logs
+# Logs
 npm-debug.log*
+pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
 
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
 
-# environment variables
-.env
-.env.production
-
-# macOS-specific files
-.DS_Store
-
-# jetbrains setting folder
-.idea/
+# Wrangler
+wrangler.toml
+.wrangler/

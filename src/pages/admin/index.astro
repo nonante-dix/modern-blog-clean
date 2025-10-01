@@ -57,19 +57,24 @@
 
     <script type="module">
       const setBadge=(id,text,ok)=>{const el=document.getElementById(id); if(!el) return; el.textContent=text; el.style.background=ok?'#ecfdf5':'#fef2f2'; el.style.borderColor=ok?'#86efac':'#fecaca'; el.style.color=ok?'#065f46':'#7f1d1d'};
-      try{
-        const r=await fetch('/api/env-check'); const j=await r.json();
-        const repo=j?.github?.repo||'inconnu'; const branch=j?.github?.branch||'main'; const token=j?.github?.token==='present'; const configured=!!j?.github?.configured;
-        setBadge('b-repo',`Repo: ${repo}`,!!repo); setBadge('b-branch',`Branche: ${branch}`,!!branch); setBadge('b-token',`Token: ${token?'présent':'manquant'}`,token); setBadge('b-config',`Config: ${configured?'OK':'Incomplète'}`,configured);
-      }catch(e){ console.warn('env-check KO'); }
 
-      try{
-        const r=await fetch('/api/prs'); const j=await r.json(); const el=document.getElementById('prs'); if(!el) return;
-        if(!r.ok||!j?.success){ el.innerHTML='<span style="color:#b91c1c">Impossible de récupérer les PRs</span>'; return; }
-        const items=(j.items||[]).filter(it=>it.isCMS);
-        if(!items.length){ el.textContent='Aucune PR CMS ouverte.'; return; }
-        el.innerHTML=items.map(it=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px"><div><div style="font-weight:600">#${it.number} · ${it.title}</div><div class="muted" style="font-size:12px">${it.head} → ${it.base} · maj ${new Date(it.updatedAt).toLocaleString('fr-FR')}</div></div><a href="${it.url}" target="_blank" style="color:#2563eb">Ouvrir</a></div>`).join('');
-      }catch(e){ const el=document.getElementById('prs'); if(el) el.innerHTML='<span style="color:#b91c1c">Erreur en chargeant les PRs</span>'; }
+      async function loadData() {
+        try{
+          const r=await fetch('/api/env-check'); const j=await r.json();
+          const repo=j?.github?.repo||'inconnu'; const branch=j?.github?.branch||'main'; const token=j?.github?.token==='present'; const configured=!!j?.github?.configured;
+          setBadge('b-repo',`Repo: ${repo}`,!!repo); setBadge('b-branch',`Branche: ${branch}`,!!branch); setBadge('b-token',`Token: ${token?'présent':'manquant'}`,token); setBadge('b-config',`Config: ${configured?'OK':'Incomplète'}`,configured);
+        }catch(e){ console.warn('env-check KO'); }
+
+        try{
+          const r=await fetch('/api/prs'); const j=await r.json(); const el=document.getElementById('prs'); if(!el) return;
+          if(!r.ok||!j?.success){ el.innerHTML='<span style="color:#b91c1c">Impossible de récupérer les PRs</span>'; return; }
+          const items=(j.items||[]).filter(it=>it.isCMS);
+          if(!items.length){ el.textContent='Aucune PR CMS ouverte.'; return; }
+          el.innerHTML=items.map(it=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px"><div><div style="font-weight:600">#${it.number} · ${it.title}</div><div class="muted" style="font-size:12px">${it.head} → ${it.base} · maj ${new Date(it.updatedAt).toLocaleString('fr-FR')}</div></div><a href="${it.url}" target="_blank" style="color:#2563eb">Ouvrir</a></div>`).join('');
+        }catch(e){ const el=document.getElementById('prs'); if(el) el.innerHTML='<span style="color:#b91c1c">Erreur en chargeant les PRs</span>'; }
+      }
+
+      loadData();
     </script>
   </body>
 </html>
