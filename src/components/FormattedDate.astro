@@ -1,17 +1,19 @@
 ---
 interface Props {
-	date: Date;
+	date: Date | string;
 }
 
 const { date } = Astro.props;
+const dateObj = date instanceof Date ? date : new Date(date);
+const isValidDate = !isNaN(dateObj.getTime());
 ---
 
-<time datetime={date.toISOString()}>
+<time datetime={isValidDate ? dateObj.toISOString() : ''}>
 	{
-		date.toLocaleDateString('en-us', {
+		isValidDate ? dateObj.toLocaleDateString('en-us', {
 			year: 'numeric',
 			month: 'short',
 			day: 'numeric',
-		})
+		}) : 'Invalid Date'
 	}
 </time>
