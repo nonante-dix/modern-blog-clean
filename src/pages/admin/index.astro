@@ -1,0 +1,75 @@
+---
+---
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LightCMS · Admin</title>
+    <style>
+      body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9}
+      .container{max-width:960px;margin:0 auto;padding:24px}
+      .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+      .row{display:flex;gap:12px;flex-wrap:wrap}
+      .btn{display:inline-block;background:#2563eb;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none}
+      .badge{display:inline-block;padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb}
+      .muted{color:#6b7280}
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Administration</h1>
+
+      <div id="env" class="card" style="padding:16px;margin:18px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-weight:600">Sauvegarde via GitHub, build Cloudflare Pages automatique</div>
+            <div class="muted" style="font-size:14px;margin-top:4px">Chaque sauvegarde crée un commit (ou une PR) → déploiement auto.</div>
+          </div>
+          <div class="row">
+            <span id="b-repo" class="badge">Repo: …</span>
+            <span id="b-branch" class="badge">Branche: …</span>
+            <span id="b-token" class="badge">Token: …</span>
+            <span id="b-config" class="badge">Config: …</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin:18px 0;">
+        <a class="btn" href="/admin/new">Nouvel article</a>
+        <a class="btn" style="background:#059669" href="/admin/media">Médias</a>
+      </div>
+
+      <div class="card" style="margin:18px 0;">
+        <div style="padding:14px;border-bottom:1px solid #e5e7eb">
+          <div style="font-weight:600">Pull Requests récentes (CMS)</div>
+          <div class="muted" style="font-size:14px">Affiche les PR ouvertes par l'admin si la branche est protégée.</div>
+        </div>
+        <div id="prs" style="padding:14px" class="muted">Chargement…</div>
+      </div>
+
+      <div class="card" style="margin:18px 0;">
+        <div style="padding:14px;border-bottom:1px solid #e5e7eb">
+          <div style="font-weight:600">Articles</div>
+        </div>
+        <div style="padding:14px" class="muted">Listing des articles (à connecter au dépôt cible).</div>
+      </div>
+    </div>
+
+    <script type="module">
+      const setBadge=(id,text,ok)=>{const el=document.getElementById(id); if(!el) return; el.textContent=text; el.style.background=ok?'#ecfdf5':'#fef2f2'; el.style.borderColor=ok?'#86efac':'#fecaca'; el.style.color=ok?'#065f46':'#7f1d1d'};
+      try{
+        const r=await fetch('/api/env-check'); const j=await r.json();
+        const repo=j?.github?.repo||'inconnu'; const branch=j?.github?.branch||'main'; const token=j?.github?.token==='present'; const configured=!!j?.github?.configured;
+        setBadge('b-repo',`Repo: ${repo}`,!!repo); setBadge('b-branch',`Branche: ${branch}`,!!branch); setBadge('b-token',`Token: ${token?'présent':'manquant'}`,token); setBadge('b-config',`Config: ${configured?'OK':'Incomplète'}`,configured);
+      }catch(e){ console.warn('env-check KO'); }
+
+      try{
+        const r=await fetch('/api/prs'); const j=await r.json(); const el=document.getElementById('prs'); if(!el) return;
+        if(!r.ok||!j?.success){ el.innerHTML='<span style="color:#b91c1c">Impossible de récupérer les PRs</span>'; return; }
+        const items=(j.items||[]).filter(it=>it.isCMS);
+        if(!items.length){ el.textContent='Aucune PR CMS ouverte.'; return; }
+        el.innerHTML=items.map(it=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px"><div><div style="font-weight:600">#${it.number} · ${it.title}</div><div class="muted" style="font-size:12px">${it.head} → ${it.base} · maj ${new Date(it.updatedAt).toLocaleString('fr-FR')}</div></div><a href="${it.url}" target="_blank" style="color:#2563eb">Ouvrir</a></div>`).join('');
+      }catch(e){ const el=document.getElementById('prs'); if(el) el.innerHTML='<span style="color:#b91c1c">Erreur en chargeant les PRs</span>'; }
+    </script>
+  </body>
+</html>

@@ -12,7 +12,8 @@ const blog = defineCollection({
 			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
-			heroImage: image().optional(),
+			// Accept either an imported image (ImageMetadata) or a public path string like "/images/..."
+			heroImage: z.union([image(), z.string()]).optional(),
 		}),
 });
 
