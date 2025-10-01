@@ -24,3 +24,4 @@ pids
 # Wrangler
 wrangler.toml
 .wrangler/
+.DS_Store
