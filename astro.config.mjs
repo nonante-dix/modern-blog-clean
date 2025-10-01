@@ -12,6 +12,18 @@ export default defineConfig({
 	integrations: [mdx(), sitemap(), tailwind()],
 	output: 'hybrid', // Support des API routes + pages statiques
 	adapter: cloudflare({
+		imageService: 'passthrough',
+		routes: {
+			exclude: [
+				'/images/*',
+				'/_astro/*',
+				'/fonts/*'
+			],
+			include: [
+				'/admin/*',
+				'/api/*'
+			]
+		},
 		platformProxy: {
 			enabled: true
 		}

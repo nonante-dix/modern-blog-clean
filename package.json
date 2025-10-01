@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node src/hooks/fix-missing-images.js && astro dev",
     "start": "node src/hooks/fix-missing-images.js && astro dev",
-    "build": "node src/hooks/fix-missing-images.js && astro build",
+    "build": "node src/hooks/fix-missing-images.js && astro build && node fix-routes.js",
     "preview": "astro preview",
     "astro": "astro",
     "check-images": "node check-images.js",

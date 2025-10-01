@@ -1,0 +1,10 @@
+# Redirections Cloudflare Pages pour LightCMS Admin
+
+# Admin pages (force server-side rendering)
+/admin/* /admin/:splat 200
+
+# API routes (force server-side rendering)
+/api/* /api/:splat 200
+
+# Default static handling
+/* /index.html 200
